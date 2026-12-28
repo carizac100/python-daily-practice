@@ -408,7 +408,189 @@ Cada etapa incluye sus propios datos iniciales para que puedas practicar por sep
            f"scale_factor == {factor!r} and forecast == {needed!r} and pending == {gaps!r} and pending_count == {len(gaps)}", "Integra las etapas anteriores; no necesitas funciones propias ni librerías externas.")
     ]
 
+# Acepta ejecución directa y la importación como módulo.
+if __package__:
+    from .intermediate_topics import INTERMEDIATE_TOPICS
+else:
+    from intermediate_topics import INTERMEDIATE_TOPICS
+
 TOPICS=[fundamentals,strings,lists,dictionaries,tuples_sets,review,conditionals,for_loops,conditional_for,while_loops,conditional_while,workflow_logic,final_review,final_project]
+
+def bonus_exercises(number, r):
+    """Retos de refactorización y razonamiento, según el tema del día."""
+    stage = (number - 1) % 14 + 1
+    a = r.randint(100, 300)
+    b = r.randint(20, 70)
+    c = r.randint(3, 15)
+    target = a + b + 30
+    name = r.choice(NAMES)
+    counts = r.sample(range(10, 40), 5)
+    sources = r.sample(NAMES, 3)
+
+    if stage == 1:
+        clean = ex("Reescribe un cálculo legible",
+            "El código siguiente funciona, pero sus nombres no explican qué representa cada número. Refactorízalo usando `initial_rows`, `incoming_rows`, `rejected_rows` y `accepted_rows`. Conserva el cálculo y muestra el resultado. No escribas directamente el resultado.",
+            f"x = {a}\ny = {b}\nz = {c}\nt = x + y - z\nprint(t)",
+            f"(initial_rows, incoming_rows, rejected_rows, accepted_rows) == ({a}, {b}, {c}, {a+b-c})",
+            "Dale un nombre a cada cantidad según su significado; suma las dos entradas y resta los rechazados.")
+        logic = ex("Conciliar una carga de datos",
+            "La carga tiene registros recibidos, duplicados e inválidos (no se superponen). Calcula primero `discarded_rows`, luego `valid_rows` y finalmente `missing_rows`: cuántos registros válidos adicionales faltan para llegar al objetivo. Usa solo operaciones aritméticas.",
+            f"received_rows = {a+b}\nduplicate_rows = {b}\ninvalid_rows = {c}\nexpected_rows = {target}\ndiscarded_rows = None\nvalid_rows = None\nmissing_rows = None",
+            f"(discarded_rows, valid_rows, missing_rows) == ({b+c}, {a-c}, {target-a+c})",
+            "¿Cuántos descartas en total? Resta estos a lo recibido y compara lo válido con el objetivo.")
+    elif stage == 2:
+        clean = ex("Descomponer una transformación",
+            "Reescribe la línea larga usando dos etapas: guarda primero el nombre en minúsculas en `lowercase_name` y luego cambia .txt por .csv en `clean_filename`. Evita repetir la transformación.",
+            f"raw_filename = {name.upper()+'.txt'!r}\nprint(raw_filename.lower().replace('.txt', '.csv'))",
+            f"lowercase_name == {name+'.txt'!r} and clean_filename == {name+'.csv'!r}",
+            "Cada variable debe representar un paso de la transformación.")
+        logic = ex("Normalizar una etiqueta",
+            "El identificador recibido tiene el prefijo RAW_ y el sufijo .TXT. Construye `final_label` en minúsculas, con prefijo stg_ y sufijo .csv. Piensa en el orden de replace() y lower().",
+            f"raw_label = {'RAW_'+name.upper()+'.TXT'!r}\nfinal_label = None",
+            f"final_label == {'stg_'+name+'.csv'!r}",
+            "Después de lower(), tanto el prefijo como la extensión están en minúsculas.")
+    elif stage == 3:
+        clean = ex("Hacer explícitas las posiciones",
+            "Reemplaza las variables a y b por `first_batch` y `latest_batch`. Extrae el primer y último conteo mediante índices, sin copiar los valores.",
+            f"batch_counts = {counts!r}\na = batch_counts[0]\nb = batch_counts[-1]\nprint(a, b)",
+            f"(first_batch, latest_batch) == ({counts[0]}, {counts[-1]})",
+            "Usa [0] para el primero y [-1] para el último.")
+        logic = ex("Separar un historial de lotes",
+            "Los cinco valores están en orden cronológico. Separa los primeros dos en `older_batches` y los tres restantes en `recent_batches`. Extrae el conteo que está justo en el centro en `middle_batch` (un entero). Usa slicing e índices.",
+            f"history = {counts!r}\nolder_batches = None\nrecent_batches = None\nmiddle_batch = None",
+            f"(older_batches, recent_batches, middle_batch) == ({counts[:2]!r}, {counts[2:]!r}, {counts[2]})",
+            "El corte de una lista no incluye el índice final.")
+    elif stage == 4:
+        metrics = dict(zip(sources, counts[:3]))
+        key = sources[0]
+        clean = ex("Evitar repetir una clave",
+            "El código repite el mismo nombre de fuente. Guarda la clave en `selected_source`, el conteo original en `previous_rows` y actualiza metrics usando la variable de la clave (no el texto repetido).",
+            f"metrics = {metrics!r}\nprint(metrics[{key!r}])\nmetrics[{key!r}] = metrics[{key!r}] + {c}",
+            f"selected_source == {key!r} and previous_rows == {metrics[key]} and metrics == {dict(metrics, **{key:metrics[key]+c})!r}",
+            "Lee la cantidad original antes de actualizar el diccionario.")
+        logic = ex("Corregir el inventario de procesamiento",
+            "El segundo origen tenía un conteo incorrecto: se deben descontar rejected_rows. Guarda el valor anterior en `old_count`, descuéntalo en inventory y calcula `combined_rows` sumando los conteos corregido y del primer origen.",
+            f"inventory = {metrics!r}\nrejected_rows = {c % 5 + 1}\nold_count = None\ncombined_rows = None",
+            f"old_count == {metrics[sources[1]]} and inventory == {dict(metrics, **{sources[1]:metrics[sources[1]]-(c%5+1)})!r} and combined_rows == {metrics[sources[0]]+metrics[sources[1]]-(c%5+1)}",
+            f"Actualiza la clave {sources[1]} antes de sumar los dos conteos.")
+    elif stage == 5:
+        repeated = sources + sources[:2]
+        clean = ex("Separar deduplicación y orden",
+            "Descompón la expresión en dos pasos: `unique_sources` debe ser un set y `ordered_sources` una lista ordenada. Imprime la lista.",
+            f"raw_sources = {repeated!r}\nprint(sorted(set(raw_sources)))",
+            f"unique_sources == {set(sources)!r} and ordered_sources == {sorted(sources)!r}",
+            "Primero elimina duplicados; después ordena.")
+        logic = ex("Identificar eventos únicos",
+            "Cada tupla representa (fuente, lote). Dos eventos son duplicados solo si coinciden ambos campos. Guarda un conjunto `unique_events` y una lista ordenada `ordered_events`. No elimines lotes distintos de la misma fuente.",
+            f"events = {[(name,1),(name,2),(name,1),(name,3)]!r}\nunique_events = None\nordered_events = None",
+            f"unique_events == {set((name,i) for i in range(1,4))!r} and ordered_events == {[(name,i) for i in range(1,4)]!r}",
+            "Una tupla completa puede ser un elemento de un conjunto.")
+    elif stage == 6:
+        clean = ex("Preparar un catálogo legible",
+            "Separa el código en tres etapas con nombres descriptivos: `clean_source` en minúsculas, `clean_file` con extensión .csv y `catalog` con la pareja fuente → archivo.",
+            f"n = {name.upper()!r}\nprint({{n.lower(): n.lower() + '.csv'}})",
+            f"clean_source == {name!r} and clean_file == {name+'.csv'!r} and catalog == {{{name!r}: {name+'.csv'!r}}}",
+            "Normaliza una sola vez el nombre, y reutiliza esa variable.")
+        logic = ex("Reconstruir un resumen de carga",
+            "Los tres conteos corresponden al mismo orden que las tres fuentes. Construye `catalog` asociando cada fuente con su cantidad y calcula `total_rows` sumando los tres valores. Usa índices, diccionarios y aritmética, sin bucles.",
+            f"source_names = {sources!r}\nsource_counts = {counts[:3]!r}\ncatalog = None\ntotal_rows = None",
+            f"catalog == {dict(zip(sources,counts[:3]))!r} and total_rows == {sum(counts[:3])}",
+            "La posición 0 de una lista corresponde a la posición 0 de la otra.")
+    elif stage == 7:
+        clean = ex("Nombrar una regla de negocio",
+            "Extrae la comparación a la variable booleana `is_complete`. Luego usa esa variable en el if y guarda el mensaje en `load_status` ('COMPLETO' o 'PENDIENTE').",
+            f"loaded_rows = {a}\nrequired_rows = {a+b}\nif loaded_rows >= required_rows:\n    print('COMPLETO')\nelse:\n    print('PENDIENTE')",
+            "is_complete is False and load_status == 'PENDIENTE'",
+            "Un nombre booleano debe explicar qué significa True.")
+        logic = ex("Clasificar un umbral exacto",
+            "Si loaded alcanza expected, status es COMPLETO; si alcanza minimum pero no expected, es PARCIAL; en otro caso es PENDIENTE. Predice qué pasa cuando loaded es exactamente igual a minimum, y escribe el if/elif/else. Guarda el resultado en `load_status`.",
+            f"minimum = {a}\nexpected = {a+b}\nloaded = minimum\nload_status = None",
+            "load_status == 'PARCIAL'",
+            "Comprueba primero el umbral más alto; >= incluye la igualdad.")
+    elif stage == 8:
+        clean = ex("Nombrar el acumulador y el iterador",
+            "Renombra x a `total_rows` e i a `batch_rows`. Conserva un for y muestra el total al terminar, no en cada iteración.",
+            f"batch_counts = {counts!r}\nx = 0\nfor i in batch_counts:\n    x += i\nprint(x)",
+            f"total_rows == {sum(counts)} and batch_rows == {counts[-1]}",
+            "El acumulador empieza en 0 y el iterador representa cada cantidad.")
+        logic = ex("Construir identificadores de lotes",
+            "Hay un lote por día durante n días. Los lotes empiezan con ID 100 y cada día el identificador aumenta de 1 en 1. Usa for y range para llenar `batch_ids` con todos los identificadores, incluyendo el último.",
+            f"n = {c}\nfirst_id = 100\nbatch_ids = []",
+            f"batch_ids == {list(range(100,100+c))!r}",
+            "El segundo argumento de range debe ser uno más que el último ID.")
+    elif stage == 9:
+        clean = ex("Separar filtro y acumulación",
+            "Reescribe el bucle con `batch_rows`, un límite llamado `minimum_rows` y una lista `accepted_batches`. Conserva solo los conteos mayores o iguales al límite.",
+            f"counts = {counts!r}\nx = []\nfor i in counts:\n    if i >= 20:\n        x.append(i)\nprint(x)",
+            f"minimum_rows == 20 and accepted_batches == {[x for x in counts if x>=20]!r}",
+            "Usa nombres que expliquen qué contiene la lista y qué significa el límite.")
+        logic = ex("Calcular filas procesables",
+            "Recorre los conteos; solo los lotes con al menos 20 filas se pueden procesar. Acumula sus filas en `processable_rows` y cuenta cuántos lotes se rechazan en `rejected_batches`.",
+            f"batch_counts = {counts+[20,19]!r}\nminimum_rows = 20\nprocessable_rows = 0\nrejected_batches = 0",
+            f"processable_rows == {sum(x for x in counts+[20,19] if x>=20)} and rejected_batches == {sum(x<20 for x in counts+[20,19])}",
+            "El if suma las filas aceptadas; el else cuenta un lote rechazado.")
+    elif stage == 10:
+        clean = ex("Usar un límite con nombre",
+            "Refactoriza el contador x en `processed_batches` y el número del while en `target_batches`. Mantén el bucle y asegúrate de que termine.",
+            f"x = 0\nwhile x < {c}:\n    x += 1\nprint(x)",
+            f"processed_batches == target_batches == {c}",
+            "El contador aumenta en cada iteración hasta llegar al objetivo.")
+        logic = ex("Procesar lotes completos",
+            "Cada lote requiere exactamente 10 filas. Con while, procesa tantos lotes completos como sea posible sin usar más filas de las disponibles. Guarda cuántos lotes en `completed_batches` y las filas sobrantes en `remaining_rows`.",
+            f"remaining_rows = {a}\nbatch_size = 10\ncompleted_batches = 0",
+            f"completed_batches == {a//10} and remaining_rows == {a%10}",
+            "Mientras queden al menos 10 filas, resta 10 e incrementa el contador.")
+    elif stage == 11:
+        clean = ex("Separar el evento de su comprobación",
+            "Refactoriza usando `event_index` y una variable `current_event` para evitar escribir events[event_index] más de una vez. Mantén el break al detectar ERROR, y guarda en `checked_events` todos los eventos revisados, incluido ERROR.",
+            "events = ['OK', 'OK', 'ERROR', 'OK']\ni = 0\nx = []\nwhile i < len(events):\n    x.append(events[i])\n    if events[i] == 'ERROR':\n        break\n    i += 1",
+            "checked_events == ['OK', 'OK', 'ERROR'] and current_event == 'ERROR' and event_index == 2",
+            "Lee el evento al comienzo de cada iteración y úsalo para append y el if.")
+        logic = ex("Detenerse antes de exceder capacidad",
+            "Procesa los lotes consecutivos con while. Si sumar el siguiente lote supera capacity, termina inmediatamente con break. Guarda en `used_rows` las filas procesadas y en `processed_batches` el número de lotes completos. No saltes ningún lote.",
+            f"batch_counts = {counts!r}\ncapacity = {sum(counts[:2])+counts[2]-1}\nused_rows = 0\nprocessed_batches = 0",
+            f"used_rows == {sum(counts[:2])} and processed_batches == 2",
+            "Antes de acumular, compara el total más el siguiente lote con la capacidad.")
+    elif stage == 12:
+        clean = ex("Expresar dos reglas con booleanos",
+            "Separa la condición de publicación en dos booleanos llamados `has_enough_rows` y `is_validated`. Conserva la regla de que ambas deben cumplirse; guarda el resultado en `can_publish`.",
+            f"loaded_rows = {a}\nminimum_rows = {a+b}\nvalidation_status = 'OK'\nprint(loaded_rows >= minimum_rows and validation_status == 'OK')",
+            "has_enough_rows is False and is_validated is True and can_publish is False",
+            "Cada comparación tiene un significado distinto; combínalas con and.")
+        logic = ex("Identificar fuentes que requieren atención",
+            "Construye `attention_sources` con las fuentes que no existen en loaded o cuyo conteo es menor que required. Usa for, or, not in y append. La igualdad es aceptable.",
+            f"required = {dict(zip(sources,[a,b,c]))!r}\nloaded = {dict(zip(sources[:2],[a,b-1]))!r}\nattention_sources = []",
+            f"attention_sources == {sources[1:]!r}",
+            "Comprueba primero si la clave falta antes de consultar su cantidad.")
+    elif stage == 13:
+        clean = ex("Organizar una validación de lotes",
+            "Refactoriza el código usando `total_valid_rows`, `batch_rows` y `minimum_rows`. Conserva la condición y muestra el total una sola vez.",
+            f"counts = {counts!r}\nx = 0\nfor i in counts:\n    if i >= 15:\n        x += i\nprint(x)",
+            f"minimum_rows == 15 and total_valid_rows == {sum(x for x in counts if x>=15)}",
+            "Dale nombres al acumulador, al iterador y a la regla.")
+        logic = ex("Cuadrar un conjunto de cargas",
+            "Recorre expected.items(). Para cada fuente, clasifica 'OK' si coincide con received, 'FALTANTE' si no existe o tiene menos filas, y 'EXCESO' si tiene más. Guarda el resultado en `audit_status`.",
+            f"expected = {dict(zip(sources,[a,b,c]))!r}\nreceived = {dict(zip(sources[:2],[a,b+1]))!r}\naudit_status = {{}}",
+            f"audit_status == {dict(zip(sources,['OK','EXCESO','FALTANTE']))!r}",
+            "Primero verifica si la clave falta; después compara las cantidades.")
+    else:
+        clean = ex("Separar cálculo y decisión en el planificador",
+            "Refactoriza usando `scale_factor`, `required_rows` y `has_capacity`. El resultado debe explicar si la capacidad cubre la carga estimada. Evita repetir el cálculo.",
+            f"base_rows = {a}\navailable_rows = {a*2-1}\noriginal_batches = 2\nnew_batches = 4\nprint(base_rows * (new_batches / original_batches) <= available_rows)",
+            f"scale_factor == 2.0 and required_rows == {a*2} and has_capacity is False",
+            "Separa el factor, la cantidad escalada y la comparación.")
+        logic = ex("Priorizar capacidad faltante",
+            "Calcula la cantidad requerida por fuente aplicando growth_factor. Si una fuente no existe en capacity, su capacidad disponible es cero. Construye `shortages` (solo fuentes con faltantes positivos y sus cantidades) y `total_shortage` (suma de todos los faltantes). Usa for y condiciones.",
+            f"base = {dict(zip(sources,[a,b,c]))!r}\ncapacity = {dict(zip(sources[:2],[a*2,b*2-1]))!r}\ngrowth_factor = 2\nshortages = {{}}\ntotal_shortage = 0",
+            f"shortages == {dict(zip(sources[1:],[1,c*2]))!r} and total_shortage == {1+c*2}",
+            "Calcula lo requerido, identifica cuánto tienes (0 si falta la clave), y resta. Agrega solo diferencias positivas.")
+
+    clean["title"] = "Código limpio — " + clean["title"]
+    clean["instruction"] += "\n\n**Autorrevisión:** usa nombres que expliquen la intención, evita resultados escritos a mano y elimina código repetido o innecesario. Agrega un comentario breve solo si aclara el porqué."
+    logic["title"] = "Lógica — " + logic["title"]
+    logic["instruction"] += "\n\n**Antes de programar:** escribe en un comentario los pasos de tu solución y predice el resultado. Después comprueba tu código."
+    return [clean, logic]
+
 
 def cell(kind, source, tag=None):
     obj={"cell_type":kind,"id":uuid.uuid4().hex[:12],"metadata":{},
@@ -433,12 +615,51 @@ def check(number, condition, hint):
         print(f"✅ Ejercicio {number}: correcto.")
 """
 
-def build_notebook(number, day):
+INTERMEDIATE_SETUP = SETUP + """
+def printed_lines(callback):
+    from contextlib import redirect_stdout
+    from io import StringIO
+    output = StringIO()
+    with redirect_stdout(output):
+        callback()
+    return output.getvalue().splitlines()
+
+def raises_as(error_type, callback, message_part=None):
+    try:
+        callback()
+    except error_type as error:
+        return message_part is None or message_part in str(error)
+    except Exception:
+        return False
+    return False
+"""
+
+
+def build_notebook(number, day, bonus_only=False):
     rng=random.Random(f"{day.isoformat()}-{number}")
-    topic, theory, exercises=TOPICS[(number-1)%len(TOPICS)](rng)
-    cells=[cell("markdown",f"# Python Daily Practice — Día {number:03d}\n\n**Fecha:** {day.isoformat()}  \n**Tema:** {topic}\n\nCompleta los {len(exercises)} ejercicios. Dedica unos 15–25 minutos.\n\nEjecuta primero la configuración. Después resuelve cada celda TODO y ejecuta su verificación. No necesitas editar las verificaciones."),
+    stage=(number-1) % (len(TOPICS)+len(INTERMEDIATE_TOPICS))
+    if stage < len(TOPICS):
+        level = "Fundamentos"
+        topic, theory, exercises=TOPICS[stage](rng)
+        bonus_rng = random.Random(f"bonus-{day.isoformat()}-{number}")
+        extra = bonus_exercises(stage+1, bonus_rng)
+        exercises = extra if bonus_only else exercises + extra
+        setup = SETUP
+    else:
+        level = "Intermedio"
+        topic, theory, exercises = INTERMEDIATE_TOPICS[stage-len(TOPICS)](rng)
+        if bonus_only:
+            exercises = exercises[-2:]
+        setup = INTERMEDIATE_SETUP
+    if bonus_only:
+        title = f"Python Daily Practice — Refuerzo del día {number:03d}"
+        time = "10–15"
+    else:
+        title = f"Python Daily Practice — Día {number:03d}"
+        time = "25–40"
+    cells=[cell("markdown",f"# {title}\n\n**Fecha:** {day.isoformat()}  \n**Nivel:** {level}  \n**Tema:** {topic}\n\nCompleta los {len(exercises)} ejercicios. Dedica unos {time} minutos. Los dos últimos son retos de código limpio y lógica.\n\nEjecuta primero la configuración. Después resuelve o refactoriza cada celda de ejercicio y ejecuta su verificación. No edites las verificaciones. La comprobación automática valida resultados; la calidad del código requiere tu autorrevisión."),
            cell("markdown","## Recordatorio de conceptos\n"+theory),
-           cell("code",SETUP,"setup")]
+           cell("code",setup,"setup")]
     for i,e in enumerate(exercises,1):
         cells.extend([
             cell("markdown",f"## Ejercicio {i} — {e['title']}\n\n{e['instruction']}"),
@@ -449,7 +670,7 @@ def build_notebook(number, day):
     cells.append(cell("code",f"completed = sum(results.get(i, False) for i in range(1, {len(exercises)+1}))\nprint(f'Correctos: {{completed}}/{len(exercises)}')\nprint(f'Progreso: {{completed/{len(exercises)}:.0%}}')\nif completed == {len(exercises)}:\n    print('¡Sesión completada! Guarda tus cambios.')","summary"))
     return {"cells":cells,"metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"},
         "language_info":{"name":"python","file_extension":".py","mimetype":"text/x-python","pygments_lexer":"ipython3"},
-        "daily_practice":{"day":number,"date":day.isoformat(),"topic":topic}},
+        "daily_practice":{"day":number,"date":day.isoformat(),"topic":topic,"level":level,"cycle_position":stage+1}},
         "nbformat":4,"nbformat_minor":5}
 
 def generate(output, day):
@@ -464,8 +685,9 @@ def generate(output, day):
             existing.append(int(match[1]))
     number=max(existing,default=0)+1
     path=output/f"dia_{number:03d}_{day.isoformat()}.ipynb"
+    notebook = build_notebook(number,day)
     with path.open("x",encoding="utf-8") as f:
-        json.dump(build_notebook(number,day),f,ensure_ascii=False,indent=1)
+        json.dump(notebook,f,ensure_ascii=False,indent=1)
         f.write("\n")
     print(f"Creado: {path}")
     return path,True

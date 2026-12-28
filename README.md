@@ -15,7 +15,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-4. Abre `notebooks/dia_001_2026-12-19.ipynb`, selecciona el kernel Python de `.venv` y ejecuta la celda de configuración.
+4. Abre el notebook del día en `notebooks/`, selecciona el kernel Python de `.venv` y ejecuta la celda de configuración.
 5. Resuelve cada ejercicio, ejecuta su celda de validación y guarda el notebook.
 
 ## Generar un nuevo notebook
@@ -29,7 +29,7 @@ No modifica ni sobrescribe notebooks anteriores. Si quieres simular otra fecha,
 usa `--date YYYY-MM-DD`. La numeración avanza al generar un nuevo archivo,
 no según el número de notebooks resueltos.
 
-## Temario inicial
+## Curso 1 — Fundamentos
 
 | Sesión | Tema |
 |---|---|
@@ -48,22 +48,50 @@ no según el número de notebooks resueltos.
 | 13 | Repaso de fundamentos y estructuras |
 | 14 | Proyecto integrador: estimar capacidad de procesamiento |
 
-El generador contiene 63 ejercicios base distribuidos en catorce sesiones.
-Tras completar la sesión 14, el ciclo se repite con variaciones de los datos;
-no genera preguntas con IA ni introduce automáticamente temas nuevos.
+El primer curso contiene 63 ejercicios base y 28 retos adicionales de código
+limpio y lógica: **91 ejercicios**.
 
-### Relación con tu curso
+## Curso 2 — Python intermedio
 
-El temario se contrastó con los tres PDF que compartiste de Introduction to
-Python for Developers: fundamentos (capítulo 1), estructuras de datos (capítulo
-2) y flujo de control/flujo de trabajo (capítulo 3), además de tus capturas.
-Los ejercicios del repositorio tienen enunciados y datos originales en un
-contexto ficticio de ingeniería de datos. El ZIP no redistribuye las diapositivas
-ni los ejercicios originales de DataCamp.
+| Sesión | Tema |
+|---|---|
+| 15 | Funciones incorporadas: min, max, sum, len, round, sorted |
+| 16 | Módulo os, directorios, atributos y help |
+| 17 | Módulo string y validación de caracteres |
+| 18 | Paquetes, pandas y DataFrames |
+| 19 | Leer archivos CSV, head e info |
+| 20 | Funciones personalizadas: def, return y DRY |
+| 21 | Variables locales, resultados y reportes con print |
+| 22 | Argumentos posicionales, por nombre y por defecto |
+| 23 | Docstrings, help y __doc__ |
+| 24 | Argumentos arbitrarios *args y desempaquetado |
+| 25 | Argumentos arbitrarios **kwargs y diccionarios |
+| 26 | Funciones lambda |
+| 27 | map, lambda y transformación de iterables |
+| 28 | Depuración, excepciones y tracebacks |
+| 29 | try, except y raise |
+| 30 | Proyecto integrador: control de calidad de una carga ETL |
+
+Cada sesión intermedia contiene seis ejercicios originales (cuatro prácticos,
+uno de código limpio y uno de lógica): **96 ejercicios nuevos**.
+En total hay **187 ejercicios en 30 sesiones**. A partir de la sesión 31
+se repite el temario completo con variaciones de datos donde están previstas.
+Los notebooks ya generados no cambian: la numeración determina el próximo tema,
+no la cantidad de sesiones completadas. Para el generador no se requiere pandas,
+pero sí para ejecutar las prácticas que lo utilizan en tu kernel.
+
+### Relación con tus cursos
+
+Se contrastaron los PDF, las transcripciones y las capturas de los dos cursos
+(Introduction to Python for Developers e Intermediate Python for Developers).
+Los ejercicios y datos son originales, con un contexto ficticio de ingeniería
+de datos. No se incluyen las diapositivas del proveedor ni se redistribuyen sus ejercicios.
+Las prácticas de directorios usan archivos y carpetas temporales; evita
+mostrar variables de entorno con secretos.
 
 ## Automatizar en GitHub (opcional)
 
-Crea un repositorio **privado y vacío** llamado `python-daily-practice` en GitHub.
+Si aún no lo tienes, crea un repositorio **privado y vacío** llamado `python-daily-practice` en GitHub.
 Luego, desde la raíz del proyecto local:
 
 ```bash
